@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Attendance System</title>
+  <style>
+    body {
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #6dd5ed, #2193b0);
+      margin: 0;
+      padding: 0;
+      text-align: center;
+      color: #fff;
+    }
+
+    h1 {
+      margin-top: 30px;
+      font-size: 2.5rem;
+      text-shadow: 2px 2px 5px rgba(0,0,0,0.3);
+    }
+
+    p {
+      font-size: 1rem;
+      margin-bottom: 20px;
+      color: #e3f2fd;
+    }
+
+    .container {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
+      gap: 15px;
+      margin: 30px auto;
+      max-width: 800px;
+      padding: 20px;
+    }
+
+    .roll {
+      padding: 20px;
+      border-radius: 12px;
+      background: linear-gradient(145deg, #ffffff, #f0f0f0);
+      color: #333;
+      font-size: 1.1rem;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 5px 10px rgba(0,0,0,0.15);
+      transition: transform 0.2s, box-shadow 0.2s, background 0.3s;
+    }
+
+    .roll:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+    }
+
+    .present {
+      background: linear-gradient(145deg, #43e97b, #38f9d7);
+      color: #fff;
+    }
+
+    .absent {
+      background: linear-gradient(145deg, #ff6a88, #ff99ac);
+      color: #fff;
+    }
+
+    button {
+      margin-top: 20px;
+      padding: 12px 25px;
+      border: none;
+      font-size: 1.1rem;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      border-radius: 25px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    }
+
+    button:hover {
+      background: linear-gradient(135deg, #764ba2, #667eea);
+      transform: scale(1.05);
+    }
+
+    h2 {
+      margin-top: 30px;
+      font-size: 1.8rem;
+      text-shadow: 1px 1px 3px rgba(0,0,0,0.2);
+    }
+
+    .result-container {
+      display: flex;
+      justify-content: center;
+      gap: 30px;
+      margin: 20px auto;
+      max-width: 800px;
+      flex-wrap: wrap;
+    }
+
+    .result-box {
+      flex: 1;
+      min-width: 250px;
+      background: rgba(255, 255, 255, 0.15);
+      padding: 15px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+      text-align: left;
+    }
+
+    .result-box h3 {
+      margin-top: 0;
+      font-size: 1.3rem;
+      text-align: center;
+    }
+
+    .present-list li {
+      list-style: "✅ ";
+      margin: 5px 0;
+      color: #c8f7c5;
+    }
+
+    .absent-list li {
+      list-style: "❌ ";
+      margin: 5px 0;
+      color: #ffd1d1;
+    }
+  </style>
+</head>
+<body>
+  <h1>🎓 Attendance System</h1>
+  <p>✅ Single Click = Present | ❌ Double Click = Absent</p>
+  
+  <div class="container" id="rollContainer"></div>
+  <button onclick="submitAttendance()">Submit Attendance</button>
+  
+  <h2>📊 Attendance Result</h2>
+  <div class="result-container">
+    <div class="result-box">
+      <h3>✅ Present</h3>
+      <ul id="presentList" class="present-list"></ul>
+    </div>
+    <div class="result-box">
+      <h3>❌ Absent</h3>
+      <ul id="absentList" class="absent-list"></ul>
+    </div>
+  </div>
+
+  <script>
+    const rollContainer = document.getElementById('rollContainer');
+    const totalStudents = 73;
+
+    // Generate roll numbers
+    for (let i = 1; i <= totalStudents; i++) {
+      let div = document.createElement('div');
+      div.className = 'roll';
+      div.textContent = i;
+      
+      // Single click → Present
+      div.addEventListener('click', () => {
+        div.classList.remove('absent');
+        div.classList.toggle('present');
+      });
+
+      // Double click → Absent
+      div.addEventListener('dblclick', () => {
+        div.classList.remove('present');
+        div.classList.toggle('absent');
+      });
+
+      rollContainer.appendChild(div);
+    }
+
+    // Collect and send data
+    function submitAttendance() {
+      let present = [];
+      let absent = [];
+
+      document.querySelectorAll('.roll.present').forEach(div => present.push(parseInt(div.textContent)));
+      document.querySelectorAll('.roll.absent').forEach(div => absent.push(parseInt(div.textContent)));
+
+      fetch('/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ present, absent })
+      })
+      .then(res => res.json())
+      .then(data => {
+        // Clear lists
+        document.getElementById('presentList').innerHTML = "";
+        document.getElementById('absentList').innerHTML = "";
+
+        // Populate Present list
+        data.present.forEach(num => {
+          let li = document.createElement('li');
+          li.textContent = num;
+          document.getElementById('presentList').appendChild(li);
+        });
+
+        // Populate Absent list
+        data.absent.forEach(num => {
+          let li = document.createElement('li');
+          li.textContent = num;
+          document.getElementById('absentList').appendChild(li);
+        });
+      });
+    }
+  </script>
+</body>
+</html>
+
